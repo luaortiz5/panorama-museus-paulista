@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore o mapa e o ranking de museus cadastrados nos municípios paulistas.">
+  <title>Explore os dados | Panorama dos Museus Paulistas</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dados-explorador.js"></script>
+  <script defer src="malha-municipal.js"></script>
+  <script defer src="explorador.js"></script>
+</head>
+<body>
+  <header class="explore-header">
+    <nav class="container" aria-label="Navegação principal">
+      <a href="index.html">Panorama dos Museus Paulistas</a>
+      <a href="explore.html" aria-current="page">Explore os dados</a>
+      <a href="index.html#dashboard">Power BI</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section id="explorar" aria-labelledby="titulo-explorar">
+      <h1 id="titulo-explorar">Explore os dados</h1>
+      <p>Compare a distribuição dos museus cadastrados em São Paulo. Selecione um município no mapa ou no ranking para ver seus indicadores e os museus da base.</p>
+      <noscript><p>Ative o JavaScript para usar a busca e os filtros.</p></noscript>
+      <div id="explorador" hidden>
+        <div class="filters">
+          <label>Município <input id="busca" type="search" placeholder="Ex.: São Paulo"></label>
+          <label>Presença no cadastro
+            <select id="presenca">
+              <option value="todos">Todos</option>
+              <option value="com">Com museus</option>
+              <option value="sem">Sem museus</option>
+            </select>
+          </label>
+          <label>Ordenar por
+            <select id="ordem">
+              <option value="nome">Nome do município</option>
+              <option value="total">Maior número de museus</option>
+              <option value="taxa">Maior taxa por 100 mil habitantes</option>
+            </select>
+          </label>
+        </div>
+        <div class="data-visuals">
+          <figure class="map-panel">
+            <figcaption>Distribuição por município</figcaption>
+            <svg id="mapa" role="img" aria-label="Mapa dos municípios paulistas por número de museus. Use o campo Município para consultar pelo teclado."></svg>
+            <ul class="map-legend" aria-label="Museus cadastrados por município">
+              <li><span class="swatch faixa-0"></span>0</li>
+              <li><span class="swatch faixa-1"></span>1</li>
+              <li><span class="swatch faixa-2"></span>2 a 5</li>
+              <li><span class="swatch faixa-3"></span>6 a 10</li>
+              <li><span class="swatch faixa-4"></span>11 a 20</li>
+              <li><span class="swatch faixa-5"></span>Mais de 20</li>
+            </ul>
+            <p class="chart-note">Limites municipais de 2022. <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html?edicao=36516&amp;t=acesso-ao-produto">Malha Municipal do IBGE</a></p>
+          </figure>
+          <figure class="ranking-panel">
+            <figcaption>Municípios com mais museus cadastrados</figcaption>
+            <ol id="ranking" class="ranking"></ol>
+            <p id="ranking-vazio" hidden>Nenhum município com museus cadastrados neste recorte.</p>
+          </figure>
+        </div>
+        <div class="selection">
+          <p id="selecao" role="status"></p>
+          <button id="limpar-selecao" type="button" hidden>Limpar seleção</button>
+        </div>
+        <h2>Consulta por município</h2>
+        <p id="contagem" role="status"></p>
+        <div id="municipios" class="municipalities"></div>
+        <div id="paginacao" class="pagination" aria-label="Paginação dos municípios">
+          <button id="anterior" type="button">Anterior</button>
+          <span id="pagina"></span>
+          <button id="proxima" type="button">Próxima</button>
+        </div>
+        <p class="note">A taxa usa a população do Censo 2022. A ordenação por taxa inclui municípios de todos os portes. Em municípios pequenos, um único museu pode resultar em uma taxa alta.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

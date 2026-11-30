@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Análise da distribuição de museus cadastrados nos 645 municípios de São Paulo.">
+  <title>Panorama dos Museus Paulistas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <nav aria-label="Navegação principal">
+        <a href="#resultados">Resultados</a>
+        <a href="explore.html">Explore os dados</a>
+        <a href="#metodologia">Metodologia</a>
+        <a href="#dashboard">Power BI</a>
+      </nav>
+      <h1>Panorama dos<br> Museus Paulistas</h1>
+      <p>Como os museus cadastrados se distribuem pelo estado de São Paulo? A análise cruza os registros do Ibram com a população municipal do Censo 2022.</p>
+      <a class="button" href="explore.html">Explore os dados</a>
+      <a class="button" href="museus_projeto.pdf">Ler o relatório (PDF)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="resultados" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados">Principais resultados</h2>
+      <dl class="metrics">
+        <div><dt>Museus cadastrados</dt><dd>703</dd></div>
+        <div><dt>Municípios analisados</dt><dd>645</dd></div>
+        <div><dt>Municípios sem registros</dt><dd>410</dd></div>
+      </dl>
+
+      <figure>
+        <figcaption>Presença de museus no cadastro por município</figcaption>
+        <div class="bar" aria-hidden="true"></div>
+        <ul class="legend">
+          <li><span class="swatch registered"></span><strong>235 (36,4%)</strong> com registros</li>
+          <li><span class="swatch unregistered"></span><strong>410 (63,6%)</strong> sem registros</li>
+        </ul>
+      </figure>
+
+      <div class="findings">
+        <article>
+          <h3>São Bento do Sapucaí</h3>
+          <p>Com 5 museus e 11.674 habitantes, teve a maior taxa entre os municípios com pelo menos 10 mil habitantes: <strong>42,8 museus por 100 mil habitantes</strong>.</p>
+        </article>
+        <article>
+          <h3>Carapicuíba</h3>
+          <p>Com <strong>386.984 habitantes</strong> no Censo 2022, foi o município mais populoso sem registros de museus na base analisada.</p>
+        </article>
+      </div>
+      <p class="note">Um município sem registros pode ter museus fora do cadastro. O indicador compara a oferta cadastrada em relação à população. Fatores como distância e condições de visitação ficam fora da análise.</p>
+    </section>
+
+    <section id="metodologia" aria-labelledby="titulo-metodologia">
+      <h2 id="titulo-metodologia">Metodologia</h2>
+      <ol class="steps">
+        <li><strong>Conferência das bases.</strong> No R, foram verificados valores ausentes e duplicidades. A análise selecionou os registros de museus de São Paulo e retirou o total estadual da base populacional.</li>
+        <li><strong>Cruzamento por município.</strong> Os nomes foram padronizados para combinar a população com a contagem de museus. Os 645 municípios foram mantidos, com zero nos casos sem registro.</li>
+        <li><strong>Comparação por população.</strong> A contagem foi dividida pela população de 2022 e multiplicada por 100 mil. O ranking por taxa considera municípios com pelo menos 10 mil habitantes.</li>
+      </ol>
+      <p class="sources"><a href="https://cadastro.museus.gov.br/">Cadastro Nacional de Museus (Ibram)</a> · <a href="https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/37758-ibge-divulga-relacao-da-populacao-dos-municipios">Censo 2022 (IBGE)</a></p>
+    </section>
+
+    <section id="dashboard" aria-labelledby="titulo-dashboard">
+      <h2 id="titulo-dashboard">Dashboard no Power BI</h2>
+      <p>O painel reúne três perspectivas sobre os museus paulistas. Selecione uma imagem para abri-la em tamanho maior.</p>
+      <div class="gallery">
+        <figure>
+          <a href="power-bi/panorama.png"><img src="power-bi/panorama.png" alt="Ampliar a visão geral com mapa e gráfico de presença de museus" loading="lazy"></a>
+          <figcaption>Panorama territorial</figcaption>
+          <p>O mapa mostra a distribuição do cadastro. Dos 645 municípios, 235 tinham registros e 410 ficaram sem registros.</p>
+        </figure>
+        <figure>
+          <a href="power-bi/desigualdades.png"><img src="power-bi/desigualdades.png" alt="Ampliar o ranking municipal e a comparação por faixa populacional" loading="lazy"></a>
+          <figcaption>Desigualdades territoriais</figcaption>
+          <p>A capital reunia 166 museus, ou 23,6% do total. Os gráficos comparam as contagens municipais e a presença de registros por faixa populacional.</p>
+        </figure>
+        <figure>
+          <a href="power-bi/perfil.png"><img src="power-bi/perfil.png" alt="Ampliar os gráficos de esfera administrativa, funcionamento e tipo de museu" loading="lazy"></a>
+          <figcaption>Perfil dos museus</figcaption>
+          <p>A página apresenta a esfera administrativa, o tipo e a situação de funcionamento. No cadastro analisado, 631 museus apareciam como abertos e 72 como fechados.</p>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a href="https://github.com/luaortiz5/panorama-museus-paulista">Ver repositório no GitHub</a>
+      <a href="museus_projeto.pdf">Consultar relatório (PDF)</a>
+    </div>
+  </footer>
+</body>
+</html>

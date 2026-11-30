@@ -1,0 +1,232 @@
+:root {
+  color-scheme: light;
+  --paper: #fbf7ef;
+  --ink: #24201b;
+  --deep: #29261f;
+  --accent: #9b3c28;
+  --register: #375b4c;
+  --no-register: #a84b34;
+  --line: #d8cabb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+
+.container {
+  width: min(100% - 2.5rem, 61rem);
+  margin-inline: auto;
+}
+
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: .25rem; }
+
+.hero {
+  background: var(--deep);
+  color: var(--paper);
+  padding-bottom: clamp(2.5rem, 8vw, 6rem);
+  border-bottom: .4rem solid var(--no-register);
+}
+
+nav, footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding-block: 1.15rem;
+}
+
+nav { border-bottom: 1px solid #696154; }
+.hero a, footer a { color: inherit; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-weight: normal;
+  line-height: 1.12;
+}
+
+h1 { font-size: clamp(2.65rem, 8vw, 6.3rem); margin-top: clamp(2rem, 7vw, 5rem); }
+h2 { font-size: clamp(2rem, 5vw, 3rem); }
+h3 { font-size: 1.55rem; }
+p { margin: .8rem 0 0; max-width: 63ch; }
+.hero p { max-width: 49ch; margin-top: 1.25rem; font-size: 1.15rem; }
+
+.hero .button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: .6rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+main section { padding-block: clamp(2.4rem, 6vw, 4.2rem); }
+main section + section { border-top: 1px solid var(--line); }
+
+.metrics, .findings, .exports {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.65rem 0;
+}
+
+.metrics { grid-template-columns: repeat(3, 1fr); }
+.findings, .exports { grid-template-columns: repeat(2, 1fr); }
+.metrics div, .findings article, .exports div { border-top: 1px solid var(--line); padding-top: .9rem; }
+
+.metrics div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.metrics dd { margin: 0; color: var(--accent); font: clamp(2.15rem, 6vw, 4.5rem)/1.1 Georgia, serif; }
+.metrics dt { margin-top: .4rem; }
+
+figure { margin: 2rem 0; }
+figcaption, .exports dt { font-weight: 650; }
+.bar {
+  height: 1.2rem;
+  margin-top: .6rem;
+  background: linear-gradient(to right, var(--register) 36.4%, var(--no-register) 36.4%);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.2rem;
+  padding: 0;
+  margin: .65rem 0 0;
+  list-style: none;
+}
+.swatch { display: inline-block; width: .7rem; height: .7rem; margin-right: .2rem; }
+.registered { background: var(--register); }
+.unregistered { background: var(--no-register); }
+
+.note { border-left: .2rem solid var(--accent); padding-left: .85rem; }
+.steps { margin: 1.1rem 0; max-width: 66ch; padding-left: 1.4rem; }
+.steps li + li { margin-top: .7rem; }
+.exports dd { margin: .35rem 0 0; }
+footer { background: var(--deep); color: var(--paper); }
+
+@media (max-width: 35rem) {
+  .metrics { gap: .55rem; }
+  .metrics dt { font-size: .85rem; }
+  .findings, .exports { grid-template-columns: 1fr; }
+}
+
+.gallery, .filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.gallery figure { margin: 0; }
+.gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1476 / 846;
+  border: 1px solid var(--line);
+}
+.gallery a { display: block; margin-bottom: .65rem; }
+.gallery p { margin-top: .35rem; }
+
+.filters label { display: grid; gap: .3rem; font-weight: 650; }
+.filters input, .filters select, .pagination button {
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: .4rem .6rem;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+}
+.filters :focus-visible, .pagination :focus-visible, .municipalities :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.municipalities { margin-top: .65rem; }
+.municipalities details { border-top: 1px solid var(--line); padding: .65rem 0; }
+.municipalities details:last-child { border-bottom: 1px solid var(--line); }
+.municipalities summary { cursor: pointer; }
+.municipalities summary span { display: block; margin-left: 1.1rem; font-size: .9rem; }
+.municipalities details p { margin-left: 1.1rem; }
+.municipalities li + li { margin-top: .35rem; }
+.pagination:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.pagination button:not(:disabled) { cursor: pointer; }
+
+@media (max-width: 46rem) {
+  .gallery, .filters { grid-template-columns: 1fr; }
+}
+
+.explore-header { background: var(--deep); color: var(--paper); }
+.explore-header a { color: inherit; }
+.explore-header [aria-current] { font-weight: 700; }
+#explorar h1 { font-size: clamp(2.8rem, 7vw, 5.3rem); margin: 0; }
+.data-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-block: 1.4rem;
+}
+.data-visuals figure {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #fffcf7;
+}
+#mapa { display: block; width: 100%; margin-top: .6rem; }
+#mapa path {
+  fill: var(--faixa);
+  fill-rule: evenodd;
+  stroke: #746d64;
+  stroke-width: .48;
+}
+#mapa path:not(.disponivel) { opacity: .23; }
+#mapa path.disponivel { cursor: pointer; }
+#mapa path.disponivel:hover, #mapa path.selecionado {
+  fill: #f2ad55;
+  stroke: #251810;
+  stroke-width: 1.2;
+}
+.faixa-0 { --faixa: #e8e3dc; }
+.faixa-1 { --faixa: #daece9; }
+.faixa-2 { --faixa: #a9d6d0; }
+.faixa-3 { --faixa: #6bb2a8; }
+.faixa-4 { --faixa: #328377; }
+.faixa-5 { --faixa: #175047; }
+.map-legend { display: flex; flex-wrap: wrap; gap: .25rem .8rem; list-style: none; padding: 0; margin: .6rem 0 0; }
+.map-legend .swatch { background: var(--faixa); border: 1px solid #746d64; }
+.chart-note { font-size: .85rem; }
+
+.ranking { margin: .5rem 0 0; padding: 0; list-style: none; }
+.ranking button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .2rem .5rem;
+  width: 100%;
+  padding: .25rem .35rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ranking button:hover, .ranking button[aria-pressed="true"] { background: #f1e7d9; }
+.ranking-bar { grid-column: 1 / -1; height: .35rem; background: var(--register); }
+.selection { margin-bottom: 1rem; }
+.selection p:empty { display: none; }
+.selection button {
+  padding: .35rem .65rem;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 46rem) {
+  .data-visuals { grid-template-columns: 1fr; }
+}

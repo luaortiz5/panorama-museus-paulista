@@ -1,0 +1,716 @@
+---
+title: "Panorama dos Museus Paulistas"
+author: "Projeto de análise de dados"
+output: pdf_document
+date: "2026-11-29"
+---
+
+# 1. Apresentação
+
+## 1.1 Objetivo
+
+Este projeto tem como objetivo analisar a distribuição territorial dos museus no estado de São Paulo, considerando suas características institucionais e a distribuição populacional dos municípios.
+
+A proposta é investigar como os equipamentos museológicos estão distribuídos pelo território paulista e identificar possíveis desigualdades no acesso a essas instituições.
+
+## 1.2 Fontes de dados
+
+A análise utiliza duas fontes principais:
+
+- **Cadastro Nacional de Museus (IBRAM):** informações sobre os museus brasileiros.
+- **Censo Demográfico 2022 (IBGE):** informações populacionais dos municípios.
+
+# 2. Preparação dos dados
+
+## 2.1 Carregamento dos pacotes
+
+Nesta etapa, carregamos os pacotes que serão utilizados na importação, organização, tratamento e visualização dos dados.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(janitor)
+```
+
+## 2.2 Importação das bases
+
+Nesta etapa, importamos os arquivos originais para o R.
+
+A base de museus foi importada utilizando `read_csv()`, enquanto a base populacional foi importada utilizando `read_delim()`, pois seu separador é ponto e vírgula.
+
+```{r}
+# Importação da base de museus
+
+museus <- read_csv(
+  "museus_2026.csv"
+)
+
+# Importação da base populacional
+
+populacao <- read_delim(
+  "censo2022_populacao.csv",
+  delim = ";",
+  locale = locale(encoding = "Latin1"),
+  show_col_types = FALSE
+)
+```
+
+## 2.3 Inspeção inicial das bases
+
+A inspeção inicial permite conhecer as dimensões, os tipos de variáveis e a organização dos dados antes de iniciar o tratamento.
+
+### Dimensões das bases
+
+A função `dim()` apresenta a quantidade de linhas e colunas de cada base.
+
+```{r}
+# Dimensões da base de museus
+dim(museus)
+
+# Dimensões da base populacional
+dim(populacao)
+```
+
+### Estrutura das bases
+
+A função `str()` permite identificar os nomes das variáveis e seus respectivos tipos.
+
+```{r}
+# Estrutura da base de museus
+str(museus)
+
+# Estrutura da base populacional
+str(populacao)
+```
+
+### Nomes das variáveis
+
+A função `names()` apresenta os nomes das colunas de cada base.
+
+```{r}
+# Variáveis da base de museus
+names(museus)
+
+# Variáveis da base populacional
+names(populacao)
+```
+
+### Visualização dos primeiros registros
+
+A função `head()` apresenta os primeiros registros de cada base, permitindo observar como as informações estão organizadas.
+
+```{r}
+# Primeiros registros dos museus
+head(museus)
+
+# Primeiros registros da população
+head(populacao)
+```
+
+# 3. Diagnóstico da qualidade dos dados
+
+Nesta etapa, investigamos possíveis problemas nas bases de dados, como valores ausentes, registros duplicados e inconsistências.
+
+O diagnóstico é importante para identificar problemas que possam comprometer as análises posteriores.
+
+## 3.1 Identificação de valores ausentes
+
+Valores ausentes são informações não preenchidas em determinadas células da base.
+
+A função `is.na()` identifica esses valores, enquanto `colSums()` contabiliza quantos existem em cada coluna.
+
+```{r}
+# Valores ausentes na base de museus
+
+colSums(is.na(museus))
+
+# Valores ausentes na base populacional
+
+colSums(is.na(populacao))
+```
+
+## 3.2 Identificação de registros duplicados
+
+Registros duplicados são linhas que aparecem mais de uma vez na base.
+
+A função `duplicated()` identifica registros repetidos.
+
+```{r}
+# Quantidade de registros duplicados na base de museus
+
+sum(duplicated(museus))
+
+# Quantidade de registros duplicados na base populacional
+
+sum(duplicated(populacao))
+```
+
+## 3.3 Verificação de municípios duplicados
+
+Como a análise considera a população de cada município paulista, é importante verificar se existem municípios repetidos na base populacional.
+
+```{r}
+# Quantidade de municípios duplicados
+
+sum(duplicated(populacao$municipio))
+```
+
+# 4. Tratamento dos dados
+
+## 4.1 Tratamento da base populacional
+
+Na análise inicial, foram identificados dois registros sem identificação de município e um registro referente ao total da população do Estado de São Paulo.
+
+Como o estudo considera cada município paulista individualmente, esses registros serão retirados da base de análise.
+
+O arquivo original será preservado, e o tratamento será realizado em uma nova tabela.
+
+```{r}
+# Criação da base populacional tratada
+
+populacao_municipios <- populacao %>%
+  mutate(municipio = str_squish(as.character(municipio))) %>%
+  filter(
+    !is.na(municipio),
+    municipio != "",
+    municipio != "Estado de São Paulo"
+  )
+```
+
+## 4.2 Conferência do tratamento
+
+Após a exclusão dos registros, verificamos as dimensões da nova base e confirmamos a quantidade de municípios.
+
+```{r}
+# Dimensões da base tratada
+
+dim(populacao_municipios)
+
+# Quantidade de municípios
+
+nrow(populacao_municipios)
+
+# Verificação de valores ausentes na identificação dos municípios
+
+sum(is.na(populacao_municipios$municipio))
+
+# Verificação de registros duplicados
+
+sum(duplicated(populacao_municipios$municipio))
+```
+
+# 5. Padronização e seleção dos dados
+
+## 5.1 Padronização dos nomes das variáveis
+
+Nesta etapa, padronizamos os nomes das colunas para facilitar a manipulação dos dados e evitar dificuldades relacionadas a espaços, acentos e caracteres especiais.
+
+A função `clean_names()` transforma os nomes das variáveis em um formato padronizado.
+
+```{r}
+# Padronização da base de museus
+
+museus_padronizados <- museus %>%
+  clean_names()
+
+# Conferência dos nomes das variáveis
+
+names(museus_padronizados)
+```
+
+## 5.2 Identificação dos municípios e estados presentes na base de museus
+
+A base original contém museus de diferentes estados brasileiros. Como o objetivo deste estudo é analisar o estado de São Paulo, precisamos identificar a distribuição dos registros por unidade federativa.
+
+```{r}
+# Quantidade de registros por estado
+
+museus_padronizados %>%
+  count(estado, sort = TRUE)
+```
+
+## 5.3 Seleção dos museus do estado de São Paulo
+
+Após identificar os registros por estado, selecionamos apenas aqueles pertencentes ao estado de São Paulo.
+
+```{r}
+# Seleção dos museus paulistas
+
+museus_sp <- museus_padronizados %>%
+  filter(estado == "SP")
+
+# Dimensões da base de museus paulistas
+
+dim(museus_sp)
+
+# Conferência dos estados presentes
+
+unique(museus_sp$estado)
+```
+
+## 5.4 Investigação de registros da base populacional
+
+Antes de finalizar o tratamento, verificamos quais registros foram excluídos e se existe uma linha referente ao total estadual.
+
+```{r}
+# Registros sem identificação de município
+
+populacao %>%
+  filter(is.na(municipio) | trimws(municipio) == "")
+
+# Registros que mencionam o Estado de São Paulo
+
+populacao %>%
+  filter(
+    str_detect(
+      str_to_lower(coalesce(municipio, "")),
+      "são paulo|estado"
+    )
+  )
+
+# Registros com município identificado
+
+nrow(populacao_municipios)
+```
+## 5.5 Conversão das variáveis populacionais
+
+As variáveis populacionais foram importadas como caracteres devido à utilização de pontos como separadores de milhar e vírgulas como separadores decimais. Nesta etapa, convertemos essas informações para o formato numérico, permitindo a realização de cálculos e análises estatísticas.
+
+```{r}
+# Conversão das variáveis populacionais para formato numérico
+
+populacao_municipios <- populacao_municipios %>%
+  mutate(
+    censo2000 = parse_number(
+      censo2000,
+      locale = locale(grouping_mark = ".", decimal_mark = ",")
+    ),
+    censo2010 = parse_number(
+      censo2010,
+      locale = locale(grouping_mark = ".", decimal_mark = ",")
+    ),
+    censo2022 = parse_number(
+      censo2022,
+      locale = locale(grouping_mark = ".", decimal_mark = ",")
+    ),
+    tc2000_2010 = parse_number(
+      tc2000_2010,
+      locale = locale(grouping_mark = ".", decimal_mark = ",")
+    ),
+    tc2010_2022 = parse_number(
+      tc2010_2022,
+      locale = locale(grouping_mark = ".", decimal_mark = ",")
+    )
+  )
+```
+
+## 6. Conferência da conversão
+
+Após a conversão, verificamos se as variáveis foram reconhecidas como numéricas e se os valores estão apresentados corretamente.
+
+```{r}
+# Conferência dos tipos das variáveis
+
+str(populacao_municipios)
+
+# Visualização dos primeiros registros
+
+head(populacao_municipios)
+
+# Verificação de valores ausentes após a conversão
+
+colSums(is.na(populacao_municipios))
+```
+
+## 6.1  Padronização dos nomes dos municípios
+
+Para relacionar as bases de museus e população, é necessário padronizar os nomes dos municípios. Nesta etapa, criamos uma variável auxiliar que remove diferenças de acentuação, espaços excedentes e letras maiúsculas ou minúsculas, facilitando o cruzamento das informações.
+
+```{r}
+# Criação de uma identificação padronizada dos municípios
+
+museus_sp <- museus_sp %>%
+  mutate(
+    municipio_chave = municipio %>%
+      str_squish() %>%
+      str_to_upper() %>%
+      stringi::stri_trans_general("Latin-ASCII")
+  )
+
+populacao_municipios <- populacao_municipios %>%
+  mutate(
+    municipio_chave = municipio %>%
+      str_squish() %>%
+      str_to_upper() %>%
+      stringi::stri_trans_general("Latin-ASCII")
+  )
+```
+
+## 6.2 Contagem de museus por município
+
+```{r}
+# Contagem de museus por município
+
+museus_por_municipio <- museus_sp %>%
+  filter(!is.na(municipio_chave), municipio_chave != "") %>%
+  count(municipio_chave, name = "quantidade_museus")
+
+# Visualização dos municípios com maior quantidade de museus
+
+museus_por_municipio %>%
+  arrange(desc(quantidade_museus)) %>%
+  head(10)
+```
+
+## 6.3 Verificação dos municípios sem correspondência
+
+Antes de realizar o cruzamento, verificamos se existem municípios da base de museus que não encontram correspondência na base populacional. Essa verificação permite identificar possíveis diferenças de nomenclatura entre as fontes.
+
+```{r}
+# Municípios da base de museus sem correspondência na base populacional
+
+municipios_sem_correspondencia <- museus_por_municipio %>%
+  anti_join(
+    populacao_municipios,
+    by = "municipio_chave"
+  )
+
+municipios_sem_correspondencia
+```
+
+##  6.4 Ajuste da nomenclatura dos municípios
+
+```{r}
+# Ajuste dos nomes dos municípios na base de museus
+
+museus_sp <- museus_sp %>%
+  mutate(
+    municipio_chave = municipio_chave %>%
+      str_remove("\\s*\\(SAO PAULO\\)$")
+  )
+
+# Atualização da contagem de museus por município
+
+museus_por_municipio <- museus_sp %>%
+  filter(!is.na(municipio_chave), municipio_chave != "") %>%
+  count(municipio_chave, name = "quantidade_museus")
+```
+
+## 6.5 Nova verificação de correspondência
+
+```{r}
+# Nova verificação de municípios sem correspondência
+
+municipios_sem_correspondencia <- museus_por_municipio %>%
+  anti_join(
+    populacao_municipios,
+    by = "municipio_chave"
+  )
+
+# Visualização dos municípios sem correspondência
+
+municipios_sem_correspondencia
+
+# Quantidade de municípios sem correspondência
+
+nrow(municipios_sem_correspondencia)
+```
+
+
+## 6.6 Cruzamento das bases de museus e população
+
+Nesta etapa, utilizamos a função `left_join()` para combinar as informações das duas bases, utilizando a variável `municipio_chave` como identificador comum. A base populacional será mantida como referência, preservando todos os municípios paulistas.
+
+```{r}
+# Cruzamento das bases de população e quantidade de museus
+
+panorama_municipal <- populacao_municipios %>%
+  left_join(
+    museus_por_municipio,
+    by = "municipio_chave"
+  )
+```
+
+## 6.7 Tratamento dos municípios sem museus cadastrados
+
+Após o cruzamento, os municípios sem registros na base de museus apresentam valores ausentes (`NA`) na variável `quantidade_museus`. Substituímos esses valores por zero.
+
+```{r}
+# Substituindo valores ausentes por zero
+
+panorama_municipal <- panorama_municipal %>%
+  mutate(
+    quantidade_museus = replace_na(quantidade_museus, 0L)
+  )
+```
+
+## 6.8 Conferência da base integrada
+
+Nesta etapa, verificamos as dimensões da base resultante, a existência de valores ausentes e a quantidade total de museus contabilizados após o cruzamento.
+
+```{r}
+# Verificando as dimensões da base integrada
+
+dim(panorama_municipal)
+
+# Verificando valores ausentes
+
+colSums(is.na(panorama_municipal))
+
+# Verificando a quantidade total de museus contabilizados
+
+sum(panorama_municipal$quantidade_museus)
+
+# Visualizando as primeiras linhas
+
+head(panorama_municipal)
+```
+
+
+## 6.9 Cálculo da quantidade de museus por 100 mil habitantes
+
+Nesta etapa, calculamos a quantidade de museus por 100 mil habitantes em cada município paulista. O indicador é obtido dividindo o número de museus pela população municipal e multiplicando o resultado por 100 mil.
+
+```{r}
+# Calculando a quantidade de museus por 100 mil habitantes
+
+panorama_municipal <- panorama_municipal %>%
+  mutate(
+    museus_por_100mil_hab = (quantidade_museus / censo2022) * 100000
+  )
+```
+
+## 6.10 Identificação dos municípios com maior quantidade de museus por habitante
+
+Após calcular o indicador, organizamos os municípios em ordem decrescente para identificar aqueles que apresentam as maiores quantidades de museus por 100 mil habitantes.
+
+Para evitar distorções causadas por municípios com populações muito pequenas, consideramos nesta comparação apenas aqueles com pelo menos 10 mil habitantes.
+
+```{r}
+# Selecionando municípios com pelo menos 10 mil habitantes
+# e organizando pelo indicador calculado
+
+municipios_maior_indicador <- panorama_municipal %>%
+  filter(censo2022 >= 10000) %>%
+  arrange(desc(museus_por_100mil_hab))
+
+# Visualizando os 10 municípios com maiores indicadores
+
+municipios_maior_indicador %>%
+  select(
+    municipio,
+    censo2022,
+    quantidade_museus,
+    museus_por_100mil_hab
+  ) %>%
+  head(10)
+```
+
+## 6.11 Identificação dos municípios sem museus cadastrados
+
+Nesta etapa, identificamos os municípios que não possuem registros de museus na base analisada. Essa verificação permite observar a distribuição territorial dos equipamentos culturais e identificar possíveis desigualdades de acesso.
+
+```{r}
+# Identificando municípios sem museus cadastrados
+
+municipios_sem_museus <- panorama_municipal %>%
+  filter(quantidade_museus == 0) %>%
+  arrange(desc(censo2022))
+
+# Visualizando os 10 municípios mais populosos sem museus cadastrados
+
+municipios_sem_museus %>%
+  select(
+    municipio,
+    censo2022,
+    quantidade_museus
+  ) %>%
+  head(10)
+
+# Contabilizando o total de municípios sem museus cadastrados
+
+nrow(municipios_sem_museus)
+```
+
+## 6.12 Organização da base municipal para a dashboard
+
+Nesta etapa, organizamos as variáveis que serão utilizadas na dashboard. Mantivemos a variável auxiliar municipio_chave, utilizada no cruzamento das bases e na conferência da correspondência entre os municípios. Também criamos uma classificação para identificar municípios com e sem museus cadastrados.
+
+```{r}
+# Organizando a base municipal para a dashboard
+
+base_municipal_dashboard <- panorama_municipal %>%
+  mutate(
+    presenca_museu = if_else(
+      quantidade_museus > 0,
+      "Com museus cadastrados",
+      "Sem museus cadastrados"
+    )
+  ) %>%
+  select(
+    cod_ibge,
+    municipio_chave,
+    municipio,
+    censo2000,
+    censo2010,
+    censo2022,
+    tc2000_2010,
+    tc2010_2022,
+    quantidade_museus,
+    museus_por_100mil_hab,
+    presenca_museu
+  )
+
+# Visualizando a base organizada
+
+head(base_municipal_dashboard)
+
+# Conferindo a estrutura das variáveis
+
+glimpse(base_municipal_dashboard)
+```
+
+## 6.13 Conferência da classificação dos municípios
+
+Nesta etapa, contabilizamos os municípios de acordo com a presença ou ausência de museus cadastrados. Essa informação poderá ser utilizada na construção de indicadores e gráficos da dashboard.
+
+```{r}
+# Contabilizando municípios com e sem museus cadastrados
+
+base_municipal_dashboard %>%
+  count(presenca_museu)
+
+# Calculando a participação percentual de cada grupo
+
+base_municipal_dashboard %>%
+  count(presenca_museu) %>%
+  mutate(
+    percentual = n / sum(n) * 100
+  )
+```
+
+
+
+## 6.14 Preparação da base individual de museus
+
+Nesta etapa, organizamos a base de museus do estado de São Paulo, preservando as informações individuais de cada instituição. Diferentemente da base municipal, esta base permite analisar características específicas dos museus, como esfera administrativa, situação de funcionamento, tipo e temática.
+
+Também padronizamos os espaços em branco das variáveis de texto, sem excluir registros ou alterar os nomes originais dos municípios.
+
+```{r}
+# Preparando a base individual de museus
+
+base_museus_dashboard <- museus_sp %>%
+  mutate(
+    across(
+      where(is.character),
+      ~ str_squish(.x)
+    )
+  )
+
+# Visualizando os primeiros registros
+
+head(base_museus_dashboard)
+```
+
+## 6.15 Conferência da base individual de museus
+
+Nesta etapa, verificamos as dimensões da base, a existência de registros duplicados e a quantidade de valores ausentes em cada variável.
+
+Essa conferência permite avaliar a consistência dos dados antes de disponibilizá-los para a dashboard.
+
+```{r}
+# Verificando as dimensões da base
+
+dim(base_museus_dashboard)
+
+# Verificando registros duplicados pelo identificador do museu
+
+sum(duplicated(base_museus_dashboard$id))
+
+# Verificando valores ausentes
+
+colSums(is.na(base_museus_dashboard))
+
+# Conferindo a estrutura das variáveis
+
+glimpse(base_museus_dashboard)
+```
+
+
+
+## 6.16 Inclusão do código IBGE na base individual de museus
+
+Associamos cada museu ao código IBGE de seu município, utilizando a chave de identificação municipal criada anteriormente.
+
+```{r}
+# Associando cada museu ao código IBGE do seu município
+
+base_museus_dashboard <- base_museus_dashboard %>%
+  left_join(
+    base_municipal_dashboard %>%
+      select(municipio_chave, cod_ibge),
+    by = "municipio_chave"
+  )
+
+# Conferindo a inclusão do código IBGE
+
+glimpse(base_museus_dashboard)
+
+# Verificando valores ausentes no código IBGE
+
+sum(is.na(base_museus_dashboard$cod_ibge))
+```
+
+
+## 6.17 Conferência final das bases
+
+```{r}
+# Conferindo as dimensões das bases
+
+dim(base_municipal_dashboard)
+dim(base_museus_dashboard)
+
+# Verificando se existem códigos IBGE duplicados na base municipal
+
+sum(duplicated(base_municipal_dashboard$cod_ibge))
+
+# Verificando se existem códigos IBGE ausentes na base de museus
+
+sum(is.na(base_museus_dashboard$cod_ibge))
+
+# Conferindo se os 703 museus continuam na base
+
+nrow(base_museus_dashboard)
+```
+
+
+## 6.18 Exportação da base municipal
+
+```{r}
+# Criando a pasta de saída para os CSVs tratados
+dir.create("dados/tratados", recursive = TRUE, showWarnings = FALSE)
+
+# Exportando a base municipal tratada
+
+write_csv(
+  base_municipal_dashboard,
+  "dados/tratados/base_municipal_dashboard.csv"
+)
+```
+
+
+## 6.19 Exportação da base individual de museus
+
+```{r}
+# Exportando a base individual de museus
+
+write_csv(
+  base_museus_dashboard,
+  "dados/tratados/base_museus_dashboard.csv"
+)
+```
+
